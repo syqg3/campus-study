@@ -1,0 +1,12 @@
+target/
+node_modules/
+dist/
+.idea/
+.vscode/
+*.iml
+*.log
+logs/
+uploads/
+.DS_Store
+*.class
+application-local.yml
