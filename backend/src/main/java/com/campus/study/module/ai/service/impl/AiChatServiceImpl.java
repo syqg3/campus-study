@@ -2,6 +2,7 @@ package com.campus.study.module.ai.service.impl;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import com.campus.study.common.BizException;
 import com.campus.study.module.ai.client.ModelClient;
 import com.campus.study.module.ai.dto.AiAskRequest;
 import com.campus.study.module.ai.entity.AiChatRecord;
@@ -39,7 +40,12 @@ public class AiChatServiceImpl implements AiChatService {
                 .map(m -> m.getTitle() + "（¥" + m.getPrice() + "）")
                 .collect(Collectors.toList());
 
-        String answer = modelClient.chat(SYSTEM_PROMPT, request.getQuestion(), context);
+        String answer;
+        try {
+            answer = modelClient.chat(SYSTEM_PROMPT, request.getQuestion(), context);
+        } catch (RuntimeException e) {
+            throw new BizException(5001, "AI 服务响应超时，请稍后重试");
+        }
         int responseMs = (int) (System.currentTimeMillis() - start);
 
         AiChatRecord record = new AiChatRecord();
