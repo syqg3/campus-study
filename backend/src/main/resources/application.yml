@@ -39,3 +39,7 @@ campus:
     base-url: ${AI_BASE_URL:https://api.deepseek.com/v1}
     api-key: ${AI_API_KEY:}
     model: deepseek-chat
+
+logging:
+  level:
+    com.campus.study: debug
