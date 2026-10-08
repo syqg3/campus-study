@@ -11,14 +11,25 @@ import com.campus.study.module.material.entity.StudyMaterial;
 import com.campus.study.module.material.mapper.StudyMaterialMapper;
 import com.campus.study.module.material.service.StudyMaterialService;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.StringUtils;
+
+import java.time.Duration;
+import java.util.concurrent.ThreadLocalRandom;
 
 @Service
 @RequiredArgsConstructor
 public class StudyMaterialServiceImpl extends ServiceImpl<StudyMaterialMapper, StudyMaterial>
         implements StudyMaterialService {
+
+    private static final String KEY_PREFIX = "material:detail:";
+    /** 缓存空值占位，防止缓存穿透 */
+    private static final String NULL_PLACEHOLDER = "__NULL__";
+    private static final Duration TTL = Duration.ofMinutes(30);
+
+    private final RedisTemplate<String, Object> redisTemplate;
 
     @Override
     public IPage<StudyMaterial> pageOnSale(MaterialQuery query, int page, int size) {
@@ -36,10 +47,18 @@ public class StudyMaterialServiceImpl extends ServiceImpl<StudyMaterialMapper, S
 
     @Override
     public StudyMaterial getDetail(Long materialId) {
+        String key = KEY_PREFIX + materialId;
+        Object cache = redisTemplate.opsForValue().get(key);
+        if (cache != null) {
+            return NULL_PLACEHOLDER.equals(cache) ? null : (StudyMaterial) cache;
+        }
         StudyMaterial material = this.getById(materialId);
         if (material == null || material.getStatus() != 1) {
+            redisTemplate.opsForValue().set(key, NULL_PLACEHOLDER, Duration.ofSeconds(60));
             return null;
         }
+        long ttl = TTL.getSeconds() + ThreadLocalRandom.current().nextInt(300);
+        redisTemplate.opsForValue().set(key, material, Duration.ofSeconds(ttl));
         return material;
     }
 
@@ -76,6 +95,7 @@ public class StudyMaterialServiceImpl extends ServiceImpl<StudyMaterialMapper, S
         material.setStatus(pass ? 1 : 5);
         material.setAuditRemark(pass ? null : remark);
         this.updateById(material);
+        redisTemplate.delete(KEY_PREFIX + materialId);
     }
 
     @Override
@@ -90,5 +110,6 @@ public class StudyMaterialServiceImpl extends ServiceImpl<StudyMaterialMapper, S
         }
         material.setStatus(status);
         this.updateById(material);
+        redisTemplate.delete(KEY_PREFIX + materialId);
     }
 }
