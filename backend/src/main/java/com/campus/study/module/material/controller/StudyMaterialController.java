@@ -1,7 +1,6 @@
 package com.campus.study.module.material.controller;
 
 import com.baomidou.mybatisplus.core.metadata.IPage;
-import com.campus.study.common.BizException;
 import com.campus.study.common.Result;
 import com.campus.study.interceptor.JwtInterceptor;
 import com.campus.study.module.material.dto.MaterialPublishRequest;
@@ -38,7 +37,7 @@ public class StudyMaterialController {
     public Result<StudyMaterial> detail(@PathVariable Long materialId) {
         StudyMaterial material = materialService.getDetail(materialId);
         if (material == null) {
-            throw new BizException(4001, "资料不存在或已下架");
+            return Result.fail(4001, "资料不存在或已下架");
         }
         return Result.success(material);
     }
