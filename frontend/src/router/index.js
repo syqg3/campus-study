@@ -14,6 +14,7 @@ const routes = [
     redirect: '/home',
     children: [
       { path: 'home', name: 'Home', component: () => import('@/views/Home.vue'), meta: { title: '首页' } },
+      { path: 'materials', name: 'MaterialList', component: () => import('@/views/MaterialList.vue'), meta: { title: '二手资料' } },
     ],
   },
 ]
