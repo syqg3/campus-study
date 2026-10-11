@@ -13,7 +13,7 @@
 
     <groupId>com.campus</groupId>
     <artifactId>campus-study</artifactId>
-    <version>0.1.0</version>
+    <version>0.2.0</version>
     <name>campus-study</name>
     <description>校园智学助手后端服务</description>
 
@@ -21,6 +21,8 @@
         <java.version>17</java.version>
         <mybatis-plus.version>3.5.7</mybatis-plus.version>
         <jjwt.version>0.12.6</jjwt.version>
+        <okhttp.version>4.12.0</okhttp.version>
+        <thumbnailator.version>0.4.20</thumbnailator.version>
     </properties>
 
     <dependencies>
@@ -35,7 +37,12 @@
         <dependency>
             <groupId>com.squareup.okhttp3</groupId>
             <artifactId>okhttp</artifactId>
-            <version>4.12.0</version>
+            <version>${okhttp.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>net.coobird</groupId>
+            <artifactId>thumbnailator</artifactId>
+            <version>${thumbnailator.version}</version>
         </dependency>
         <dependency>
             <groupId>com.baomidou</groupId>

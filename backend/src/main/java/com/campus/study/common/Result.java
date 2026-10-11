@@ -38,6 +38,10 @@ public class Result<T> {
         return new Result<>(500, message, null);
     }
 
+    /**
+     * 带业务状态码的失败返回。AI 模块（5001/4004）与资料模块（4001）共用同一实现，
+     * 合并冲突时删除重复的 Integer 重载，调用方仍可自动装箱。
+     */
     public static <T> Result<T> fail(int code, String message) {
         return new Result<>(code, message, null);
     }
