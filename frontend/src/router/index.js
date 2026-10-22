@@ -18,6 +18,7 @@ const routes = [
       { path: 'materials', name: 'MaterialList', component: () => import('@/views/MaterialList.vue'), meta: { title: '二手资料' } },
       { path: 'materials/:id', name: 'MaterialDetail', component: () => import('@/views/MaterialDetail.vue'), meta: { title: '资料详情' } },
       { path: 'community', name: 'Community', component: () => import('@/views/Community.vue'), meta: { title: '互助社区' } },
+      { path: 'orders', name: 'OrderList', component: () => import('@/views/OrderList.vue'), meta: { title: '我的订单' } },
     ],
   },
 ]
