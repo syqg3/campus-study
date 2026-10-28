@@ -108,6 +108,10 @@ public class StudyMaterialServiceImpl extends ServiceImpl<StudyMaterialMapper, S
         if (!material.getSellerId().equals(operatorId)) {
             throw new BizException(403, "无权操作该资料");
         }
+        // 卖家只能下架（4）或标记已售出（3），不能通过状态接口把待审核资料直接改为在售
+        if (status == null || (status != 3 && status != 4)) {
+            throw new BizException(400, "卖家仅可将资料标记为已售出或下架");
+        }
         material.setStatus(status);
         this.updateById(material);
         redisTemplate.delete(KEY_PREFIX + materialId);
