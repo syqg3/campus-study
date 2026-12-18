@@ -40,11 +40,17 @@ public class AiChatServiceImpl implements AiChatService {
                 .map(m -> m.getTitle() + "（¥" + m.getPrice() + "）")
                 .collect(Collectors.toList());
 
+        boolean demo = !modelClient.isConfigured();
         String answer;
         try {
-            answer = modelClient.chat(SYSTEM_PROMPT, request.getQuestion(), context);
+            answer = demo
+                    ? buildDemoAnswer(request.getQuestion(), related)
+                    : modelClient.chat(SYSTEM_PROMPT, request.getQuestion(), context);
+        } catch (BizException e) {
+            // 保留大模型客户端给出的准确错误提示（鉴权失败、频率限制、超时、连接失败等）
+            throw e;
         } catch (RuntimeException e) {
-            throw new BizException(5001, "AI 服务响应超时，请稍后重试");
+            throw new BizException(5001, "AI 服务暂不可用，请稍后重试");
         }
         int responseMs = (int) (System.currentTimeMillis() - start);
 
@@ -60,7 +66,31 @@ public class AiChatServiceImpl implements AiChatService {
         record.setFeedback(0);
         chatRecordMapper.insert(record);
 
-        return new AiAnswerVO(record.getChatId(), answer, responseMs, context);
+        return new AiAnswerVO(record.getChatId(), answer, responseMs, context, demo);
+    }
+
+    /**
+     * 未配置 AI_API_KEY 时的本地演示回答，保证不联网也能完整演示答疑流程
+     */
+    private String buildDemoAnswer(String question, List<StudyMaterial> related) {
+        String q = question == null ? "" : question.trim();
+        if (q.length() > 40) {
+            q = q.substring(0, 40) + "…";
+        }
+        StringBuilder sb = new StringBuilder();
+        sb.append("【演示模式】当前未配置 AI_API_KEY，以下为本地生成的示例回答。\n\n");
+        sb.append("关于「").append(q).append("」：\n");
+        sb.append("1. 概念要点：先明确题目涉及的核心概念、成立条件与适用范围，再对照教材定义逐条核对。\n");
+        sb.append("2. 分析思路：把问题拆成“已知条件 → 判定依据 → 结论”三步，先判断满足哪条判定条件，再给出结论和理由。\n");
+        sb.append("3. 小例题：从最简单的情形入手，写出已知条件，按上面的判定步骤完整推导一遍。\n");
+        sb.append("4. 易错提醒：注意区分相近概念的定义与前提（如充分条件与必要条件），答题时写清依据。\n");
+        if (related != null && !related.isEmpty()) {
+            sb.append("5. 相关在售资料：")
+                    .append(related.stream().map(StudyMaterial::getTitle).collect(Collectors.joining("、")))
+                    .append("，可按需到「二手资料」查看。\n");
+        }
+        sb.append("配置环境变量 AI_API_KEY 并重启后端后，将自动切换为真实大模型回答。");
+        return sb.toString();
     }
 
     @Override

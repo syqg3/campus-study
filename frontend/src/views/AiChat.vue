@@ -23,7 +23,10 @@
               <div class="avatar ai-avatar">智</div>
               <div class="bubble ai-bubble">
                 <div class="ai-top">
-                  <span class="ai-name">校园智学 AI 助教</span>
+                  <span class="ai-title">
+                    <span class="ai-name">校园智学 AI 助教</span>
+                    <el-tag v-if="answer.demo" size="small" type="warning" effect="plain" round>演示模式</el-tag>
+                  </span>
                   <span class="ai-meta">耗时 {{ answer.responseMs ?? '—' }} ms</span>
                 </div>
                 <div class="ai-content">{{ answer.answer }}</div>
@@ -249,6 +252,7 @@ function openHistory(h) {
     responseMs: h.responseMs,
     citedMaterials: ids.map((id) => `资料 #${id}`),
     feedback: h.feedback ?? 0,
+    demo: String(h.answer || '').startsWith('【演示模式】'),
   }
 }
 
@@ -427,6 +431,11 @@ onMounted(loadHistory)
   justify-content: space-between;
   gap: 14px;
   margin-bottom: 6px;
+}
+.ai-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
 }
 .ai-name {
   font-size: 13px;
