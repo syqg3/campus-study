@@ -48,11 +48,19 @@
 
 <script setup>
 import { onMounted, reactive, ref } from 'vue'
-import { useRouter } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
 import { pageMaterials } from '@/api/material'
 
+const route = useRoute()
 const router = useRouter()
-const query = reactive({ keyword: '', courseId: null, category: null, conditionLevel: null, minPrice: null, maxPrice: null })
+const query = reactive({
+  keyword: typeof route.query.keyword === 'string' ? route.query.keyword : '',
+  courseId: null,
+  category: null,
+  conditionLevel: null,
+  minPrice: null,
+  maxPrice: null,
+})
 const list = ref([])
 const total = ref(0)
 const page = ref(1)

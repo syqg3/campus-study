@@ -38,6 +38,7 @@ async function submit() {
     const data = await request.post('/auth/login', { username: form.username, password: form.password })
     localStorage.setItem('token', data.token)
     localStorage.setItem('userId', data.userId)
+    localStorage.setItem('nickname', data.nickname || '')
     router.push('/home')
   } else {
     await request.post('/auth/register', { ...form })
