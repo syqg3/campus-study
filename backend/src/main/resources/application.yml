@@ -30,6 +30,9 @@ mybatis-plus:
       logic-not-delete-value: 0
 
 campus:
+  ui:
+    url: ${UI_URL:http://localhost:5173}
+    auto-open: ${UI_AUTO_OPEN:true}
   jwt:
     secret: ${JWT_SECRET:campus-study-jwt-secret-please-change-in-production}
     expire-hours: 72
