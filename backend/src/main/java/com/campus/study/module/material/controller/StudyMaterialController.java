@@ -50,8 +50,9 @@ public class StudyMaterialController {
 
     @PutMapping("/{materialId}/audit")
     public Result<Void> audit(@PathVariable Long materialId, @RequestParam boolean pass,
-                              @RequestParam(required = false) String remark) {
-        materialService.audit(materialId, pass, remark);
+                              @RequestParam(required = false) String remark,
+                              @RequestAttribute(JwtInterceptor.ATTR_ROLE) Integer role) {
+        materialService.audit(materialId, pass, remark, role);
         return Result.success();
     }
 

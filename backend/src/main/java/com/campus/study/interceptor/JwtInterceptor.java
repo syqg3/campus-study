@@ -16,6 +16,7 @@ public class JwtInterceptor implements HandlerInterceptor {
 
     public static final String ATTR_USER_ID = "userId";
     public static final String ATTR_USERNAME = "username";
+    public static final String ATTR_ROLE = "role";
 
     private final JwtUtil jwtUtil;
 
@@ -32,6 +33,8 @@ public class JwtInterceptor implements HandlerInterceptor {
             Claims claims = jwtUtil.parse(header.substring(7));
             request.setAttribute(ATTR_USER_ID, Long.valueOf(claims.getSubject()));
             request.setAttribute(ATTR_USERNAME, claims.get("username", String.class));
+            Object role = claims.get("role");
+            request.setAttribute(ATTR_ROLE, role instanceof Number ? ((Number) role).intValue() : 0);
             return true;
         } catch (Exception e) {
             throw new BizException(401, "未登录或登录已过期");

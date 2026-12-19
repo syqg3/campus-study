@@ -14,7 +14,14 @@ public interface StudyMaterialService extends IService<StudyMaterial> {
 
     Long publish(Long sellerId, MaterialPublishRequest request);
 
-    void audit(Long materialId, boolean pass, String remark);
+    void audit(Long materialId, boolean pass, String remark, Integer operatorRole);
 
     void updateStatus(Long materialId, Integer status, Long operatorId);
+
+    /**
+     * 清理资料详情缓存，供订单状态变更等跨模块写操作调用
+     *
+     * @param materialId 资料编号
+     */
+    void evictDetailCache(Long materialId);
 }

@@ -22,11 +22,12 @@ public class JwtUtil {
         this.expireMillis = expireHours * 3600_000L;
     }
 
-    public String generate(Long userId, String username) {
+    public String generate(Long userId, String username, Integer role) {
         Date now = new Date();
         return Jwts.builder()
                 .subject(String.valueOf(userId))
                 .claim("username", username)
+                .claim("role", role)
                 .issuedAt(now)
                 .expiration(new Date(now.getTime() + expireMillis))
                 .signWith(key)

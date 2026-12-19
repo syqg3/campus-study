@@ -25,6 +25,8 @@ public class StudyMaterialServiceImpl extends ServiceImpl<StudyMaterialMapper, S
         implements StudyMaterialService {
 
     private static final String KEY_PREFIX = "material:detail:";
+    /** 管理员角色编号 */
+    private static final int ROLE_ADMIN = 1;
     /** 缓存空值占位，防止缓存穿透 */
     private static final String NULL_PLACEHOLDER = "__NULL__";
     private static final Duration TTL = Duration.ofMinutes(30);
@@ -84,7 +86,10 @@ public class StudyMaterialServiceImpl extends ServiceImpl<StudyMaterialMapper, S
 
     @Override
     @Transactional(rollbackFor = Exception.class)
-    public void audit(Long materialId, boolean pass, String remark) {
+    public void audit(Long materialId, boolean pass, String remark, Integer operatorRole) {
+        if (operatorRole == null || operatorRole != ROLE_ADMIN) {
+            throw new BizException(403, "无权限审核资料");
+        }
         StudyMaterial material = this.getById(materialId);
         if (material == null) {
             throw new BizException("资料不存在");
@@ -95,7 +100,7 @@ public class StudyMaterialServiceImpl extends ServiceImpl<StudyMaterialMapper, S
         material.setStatus(pass ? 1 : 5);
         material.setAuditRemark(pass ? null : remark);
         this.updateById(material);
-        redisTemplate.delete(KEY_PREFIX + materialId);
+        evictDetailCache(materialId);
     }
 
     @Override
@@ -114,6 +119,13 @@ public class StudyMaterialServiceImpl extends ServiceImpl<StudyMaterialMapper, S
         }
         material.setStatus(status);
         this.updateById(material);
-        redisTemplate.delete(KEY_PREFIX + materialId);
+        evictDetailCache(materialId);
+    }
+
+    @Override
+    public void evictDetailCache(Long materialId) {
+        if (materialId != null) {
+            redisTemplate.delete(KEY_PREFIX + materialId);
+        }
     }
 }

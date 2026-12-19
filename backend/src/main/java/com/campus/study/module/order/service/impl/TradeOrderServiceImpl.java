@@ -8,6 +8,7 @@ import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.campus.study.common.BizException;
 import com.campus.study.module.material.entity.StudyMaterial;
 import com.campus.study.module.material.mapper.StudyMaterialMapper;
+import com.campus.study.module.material.service.StudyMaterialService;
 import com.campus.study.module.order.dto.OrderCreateRequest;
 import com.campus.study.module.order.entity.TradeOrder;
 import com.campus.study.module.order.mapper.TradeOrderMapper;
@@ -29,6 +30,7 @@ public class TradeOrderServiceImpl extends ServiceImpl<TradeOrderMapper, TradeOr
     private static final DateTimeFormatter ORDER_NO_FMT = DateTimeFormatter.ofPattern("yyyyMMddHHmmss");
 
     private final StudyMaterialMapper materialMapper;
+    private final StudyMaterialService materialService;
 
     @Override
     @Transactional(rollbackFor = Exception.class)
@@ -65,6 +67,7 @@ public class TradeOrderServiceImpl extends ServiceImpl<TradeOrderMapper, TradeOr
             order.setExpireTime(LocalDateTime.now().plusHours(24));
         }
         this.save(order);
+        materialService.evictDetailCache(material.getMaterialId());
         return order.getOrderId();
     }
 
@@ -102,6 +105,7 @@ public class TradeOrderServiceImpl extends ServiceImpl<TradeOrderMapper, TradeOr
         materialMapper.update(null, new LambdaUpdateWrapper<StudyMaterial>()
                 .eq(StudyMaterial::getMaterialId, order.getMaterialId())
                 .set(StudyMaterial::getStatus, 3));
+        materialService.evictDetailCache(order.getMaterialId());
     }
 
     @Override
@@ -130,5 +134,6 @@ public class TradeOrderServiceImpl extends ServiceImpl<TradeOrderMapper, TradeOr
                 .eq(StudyMaterial::getMaterialId, materialId)
                 .eq(StudyMaterial::getStatus, 2)
                 .set(StudyMaterial::getStatus, 1));
+        materialService.evictDetailCache(materialId);
     }
 }

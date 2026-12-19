@@ -33,7 +33,7 @@ public class AuthServiceImpl implements AuthService {
         if (user.getStatus() == null || user.getStatus() != 1) {
             throw new BizException(403, "账号已被禁用");
         }
-        String token = jwtUtil.generate(user.getUserId(), user.getUsername());
+        String token = jwtUtil.generate(user.getUserId(), user.getUsername(), user.getRole());
         return new LoginVO(token, user.getUserId(), user.getNickname(), user.getRole());
     }
 
