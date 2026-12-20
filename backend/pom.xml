@@ -23,6 +23,7 @@
         <jjwt.version>0.12.6</jjwt.version>
         <okhttp.version>4.12.0</okhttp.version>
         <thumbnailator.version>0.4.20</thumbnailator.version>
+        <knife4j.version>4.5.0</knife4j.version>
     </properties>
 
     <dependencies>
@@ -78,6 +79,12 @@
             <artifactId>jjwt-jackson</artifactId>
             <version>${jjwt.version}</version>
             <scope>runtime</scope>
+        </dependency>
+        <!-- 接口文档：Knife4j 4.5.0（内置 SpringDoc 2.3.0，与 Spring Boot 3.3 兼容性实测后选定） -->
+        <dependency>
+            <groupId>com.github.xiaoymin</groupId>
+            <artifactId>knife4j-openapi3-jakarta-spring-boot-starter</artifactId>
+            <version>${knife4j.version}</version>
         </dependency>
         <dependency>
             <groupId>org.projectlombok</groupId>

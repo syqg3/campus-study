@@ -43,6 +43,18 @@ campus:
     api-key: ${AI_API_KEY:}
     model: ${AI_MODEL:deepseek-chat}
 
+springdoc:
+  api-docs:
+    enabled: true
+    path: /v3/api-docs
+  swagger-ui:
+    path: /swagger-ui.html
+
+knife4j:
+  enable: true
+  setting:
+    language: zh_cn
+
 logging:
   level:
     com.campus.study: debug

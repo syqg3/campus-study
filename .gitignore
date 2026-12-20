@@ -10,3 +10,4 @@ uploads/
 .DS_Store
 *.class
 application-local.yml
+.env
